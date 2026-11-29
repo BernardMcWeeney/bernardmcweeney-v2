@@ -1,44 +1,77 @@
 import type { APIRoute } from "astro";
-import { getEmDashCollection, getSiteSettings } from "emdash";
+import { getEmDashCollection, getSiteSettingsWithCacheHint } from "emdash";
+import { getRequestContext, runWithContext } from "emdash/request-context";
 
 import { getPostPublishedAt } from "../utils/post-date";
 import { getSiteLocale } from "../utils/locale";
 import { resolveBlogSiteIdentity } from "../utils/site-identity";
 
-export const GET: APIRoute = async ({ site, url }) => {
+const FEED_LIMIT = 20;
+
+export const GET: APIRoute = async ({ cache, site, url }) => {
 	const siteUrl = site ?? new URL(url.origin);
-	const { siteTitle, siteTagline } = resolveBlogSiteIdentity(await getSiteSettings());
-
-	const { entries: posts } = await getEmDashCollection("posts", {
+	const filter = {
+		status: "published",
 		orderBy: { published_at: "desc" },
-		limit: 20,
-	});
+		limit: FEED_LIMIT,
+	} as const;
+	// Feed readers always get the published revisions, even in a signed-in browser.
+	const [posts, projects, settings] = await runWithContext(
+		{ ...getRequestContext(), editMode: false, preview: undefined },
+		() =>
+			Promise.all([
+				getEmDashCollection("posts", filter),
+				getEmDashCollection("projects", filter),
+				getSiteSettingsWithCacheHint(),
+			]),
+	);
 
-	const items = posts
-		.map((post) => {
-			const publishedAt = getPostPublishedAt(post.data);
-			if (!publishedAt) return null;
-			const pubDate = publishedAt.toUTCString();
+	if (posts.error || projects.error) throw posts.error ?? projects.error;
 
-			const postUrl = new URL(`/blog/${post.id}/`, siteUrl).href;
-			const title = escapeXml(post.data.title || "Untitled");
-			const description = escapeXml(post.data.excerpt || "");
+	if (cache?.enabled) {
+		cache.set(posts.cacheHint);
+		cache.set(projects.cacheHint);
+		cache.set(settings.cacheHint);
+	}
+
+	const { siteTitle, siteTagline } = resolveBlogSiteIdentity(settings.data);
+	const items = [
+		...posts.entries.map(({ id, data }) => ({
+			path: `/blog/${id}/`,
+			title: data.title,
+			description: data.excerpt,
+			publishedAt: getPostPublishedAt(data),
+			category: "Blog",
+		})),
+		...projects.entries.map(({ id, data }) => ({
+			path: `/projects/${id}`,
+			title: data.title,
+			description: data.excerpt,
+			publishedAt: data.publishedAt,
+			category: "Projects",
+		})),
+	]
+		.flatMap(({ publishedAt, ...item }) => publishedAt ? [{ ...item, publishedAt }] : [])
+		.sort((a, b) => b.publishedAt.getTime() - a.publishedAt.getTime())
+		.slice(0, FEED_LIMIT)
+		.map((item) => {
+			const link = escapeXml(new URL(item.path, siteUrl).href);
 
 			return `    <item>
-      <title>${title}</title>
-      <link>${postUrl}</link>
-      <guid isPermaLink="true">${postUrl}</guid>
-      <pubDate>${pubDate}</pubDate>
-      <description>${description}</description>
+      <title>${escapeXml(item.title || "Untitled")}</title>
+      <link>${link}</link>
+      <guid isPermaLink="true">${link}</guid>
+      <pubDate>${item.publishedAt.toUTCString()}</pubDate>
+      <description>${escapeXml(item.description || "")}</description>
+      <category>${item.category}</category>
     </item>`;
 		})
-		.filter(Boolean)
 		.join("\n");
 
 	const rss = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>${escapeXml(`${siteTitle}'s Blog`)}</title>
+    <title>${escapeXml(`${siteTitle} — Blog and Projects`)}</title>
     <description>${escapeXml(siteTagline)}</description>
 	<link>${siteUrl.href}</link>
 	<atom:link href="${new URL("/rss.xml", siteUrl).href}" rel="self" type="application/rss+xml"/>

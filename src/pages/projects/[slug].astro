@@ -35,7 +35,11 @@ const canEditImage = Boolean(edit.featured_image?.["data-emdash-ref"]);
 				<h1 class="intro__title" {...edit.title}>{data.title}</h1>
 				{data.excerpt && <p class="intro__lead" {...edit.excerpt}>{data.excerpt}</p>}
 				<div class="project-meta">
-					{status && <span class="chip" {...edit.project_status}>{status}</span>}
+					{status && (
+						<span class="chip project-status" data-project-status={data.project_status} {...edit.project_status}>
+							{status}
+						</span>
+					)}
 					{data.technology && <span {...edit.technology}>{data.technology}</span>}
 					{data.live_url && <a href={data.live_url} class="arrow-link" {...edit.live_url}>Visit website <span aria-hidden="true">↗</span></a>}
 				</div>

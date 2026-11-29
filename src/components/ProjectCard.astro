@@ -25,7 +25,11 @@ const status = projectStatuses[data.project_status ?? ""];
 	<div class="project-card__body">
 		<div class="project-card__heading">
 			<h3><a href={href} {...edit.title}>{data.title}</a></h3>
-			{status && <span class="chip" {...edit.project_status}>{status}</span>}
+			{status && (
+				<span class="chip project-status" data-project-status={data.project_status} {...edit.project_status}>
+					{status}
+				</span>
+			)}
 		</div>
 		{data.excerpt && <p {...edit.excerpt}>{data.excerpt}</p>}
 		{data.technology && <p class="project-card__tech" {...edit.technology}>{data.technology}</p>}
