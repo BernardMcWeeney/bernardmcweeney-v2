@@ -8,6 +8,7 @@ The personal site at [bernardmcweeney.com](https://bernardmcweeney.com/) uses As
 - Use **Pages** for the home introduction and About page, **Projects** for the portfolio, and **Posts** for the blog.
 - For on-page editing, sign in and then open the public page on the same hostname. Select **Edit** in the floating toolbar and click a supported field. Use **Publish** to make your draft changes public.
 - Use **Media** to upload and replace images, and **Menus** to manage the main navigation.
+- Use **Registry** to browse and install sandboxed plugins, and **Plugins** to manage installed plugins.
 
 The original post URLs, project URLs, tags, and RSS feed are preserved. Astro components define the page layouts.
 

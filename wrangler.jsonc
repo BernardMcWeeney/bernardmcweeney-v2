@@ -25,8 +25,7 @@
 			"bucket_name": "bernardmcweeney-v2-media",
 		},
 	],
-	// Sandboxed plugins require Worker Loader, available on Workers paid plans. Uncomment to enable:
-	// "worker_loaders": [{ "binding": "LOADER" }],
+	"worker_loaders": [{ "binding": "LOADER" }],
 	// General maintenance cron trigger
 	"triggers": {
 		"crons": ["* * * * *"],
