@@ -2,6 +2,7 @@
 import type { ContentEntry, InferCollectionData } from "emdash";
 import { Image } from "emdash/ui";
 import Byline from "./Byline.astro";
+import { getPostPublishedAt } from "../utils/post-date";
 import { formatDate } from "../utils/locale";
 import { formatReadingTime, getReadingTime } from "../utils/reading-time";
 
@@ -24,10 +25,10 @@ const {
 } = Astro.props;
 
 const Heading = `h${headingLevel}` as const;
-const href = `/posts/${post.id}`;
+const href = `/blog/${post.id}`;
 const titleId = `post-${variant}-${post.id}`;
 const title = post.data.title || "Untitled";
-const publishedAt = post.data.publishedAt ?? null;
+const publishedAt = getPostPublishedAt(post.data);
 const readingTime = formatReadingTime(getReadingTime(post.data.content));
 const bylines = post.data.bylines ?? [];
 const visibleTags = tags.slice(0, variant === "card" ? 2 : 3);
@@ -108,7 +109,7 @@ const sizes = {
 						<ul class="chips post__tags" aria-label="Tags">
 							{visibleTags.map((tag) => (
 								<li>
-									<a href={`/tag/${tag.slug}`} class="chip">
+									<a href={`/blog/tags/${tag.slug}`} class="chip">
 										{tag.label}
 									</a>
 								</li>

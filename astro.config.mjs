@@ -5,8 +5,15 @@ import { defineConfig, fontProviders } from "astro/config";
 import emdash from "emdash/astro";
 
 export default defineConfig({
+	site: "https://bernardmcweeney.com",
 	output: "server",
-	adapter: cloudflare(),
+	redirects: {
+		"/posts": "/blog",
+		"/posts/[slug]": "/blog/[slug]",
+		"/pages/[slug]": "/[slug]",
+		"/tag/[slug]": "/blog/tags/[slug]",
+	},
+	adapter: cloudflare({ imageService: "passthrough" }),
 	image: {
 		layout: "constrained",
 		responsiveStyles: true,
@@ -14,6 +21,7 @@ export default defineConfig({
 	integrations: [
 		react(),
 		emdash({
+			toolbar: "client",
 			database: d1({ binding: "DB", session: "auto", coalesce: true }),
 			storage: r2({ binding: "MEDIA" }),
 		}),

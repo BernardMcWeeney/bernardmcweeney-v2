@@ -1,19 +1,28 @@
 {
 	"$schema": "node_modules/wrangler/config-schema.json",
 	"name": "bernardmcweeney-v2",
+	"workers_dev": true,
+	"routes": [{ "pattern": "bernardmcweeney.com", "custom_domain": true }],
 	"main": "./src/worker.ts",
 	"compatibility_date": "2026-02-24",
 	"compatibility_flags": ["nodejs_compat"],
 	"d1_databases": [
 		{
 			"binding": "DB",
-			"database_name": "bernardmcweeney-v2","database_id": "c9d229ec-d0eb-4992-89b6-abe128f716db",
+			"database_name": "bernardmcweeney-v2",
+			"database_id": "c9d229ec-d0eb-4992-89b6-abe128f716db",
+		},
+	],
+	"kv_namespaces": [
+		{
+			"binding": "SESSION",
+			"id": "fb6bdfcb8db745aaaf04b50ce35074c9",
 		},
 	],
 	"r2_buckets": [
 		{
 			"binding": "MEDIA",
-			"bucket_name": "my-emdash-media","preview_bucket_name": "my-emdash-media",
+			"bucket_name": "bernardmcweeney-v2-media",
 		},
 	],
 	// Sandboxed plugins require Worker Loader, available on Workers paid plans. Uncomment to enable:

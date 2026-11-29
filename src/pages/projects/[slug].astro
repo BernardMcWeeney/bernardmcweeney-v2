@@ -1,0 +1,95 @@
+---
+import { decodeSlug, getEmDashEntry, getSeoMeta, getSiteSettings } from "emdash";
+import { Image, PortableText } from "emdash/ui";
+import Base from "../../layouts/Base.astro";
+import { projectStatuses } from "../../utils/projects";
+import { resolveBlogSiteIdentity } from "../../utils/site-identity";
+import "../../styles/prose.css";
+
+const slug = decodeSlug(Astro.params.slug);
+if (!slug) return Astro.rewrite("/404");
+
+const { entry: project, cacheHint } = await getEmDashEntry("projects", slug);
+if (!project) return Astro.rewrite("/404");
+if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
+
+const { data, edit } = project;
+const { siteTitle } = resolveBlogSiteIdentity(await getSiteSettings());
+const seo = getSeoMeta(project, { siteTitle, siteUrl: Astro.site?.origin ?? Astro.url.origin, path: `/projects/${slug}` });
+const status = projectStatuses[data.project_status ?? ""];
+const canEditImage = Boolean(edit.featured_image?.["data-emdash-ref"]);
+---
+
+<Base
+	title={seo.title}
+	description={seo.description ?? data.excerpt}
+	image={seo.ogImage}
+	canonical={seo.canonical}
+	robots={seo.robots}
+	content={{ collection: "projects", id: data.id, slug }}
+>
+	<article {...edit}>
+		<header class="band intro">
+			<div class="frame project-intro">
+				<a class="arrow-link" href="/">← All projects</a>
+				<h1 class="intro__title" {...edit.title}>{data.title}</h1>
+				{data.excerpt && <p class="intro__lead" {...edit.excerpt}>{data.excerpt}</p>}
+				<div class="project-meta">
+					{status && <span class="chip" {...edit.project_status}>{status}</span>}
+					{data.technology && <span {...edit.technology}>{data.technology}</span>}
+					{data.live_url && <a href={data.live_url} class="arrow-link" {...edit.live_url}>Visit website <span aria-hidden="true">↗</span></a>}
+				</div>
+			</div>
+		</header>
+
+		<section class="band section">
+			<div class="frame project-layout">
+				{
+					(data.featured_image || canEditImage) && (
+						<div class="project-image" {...edit.featured_image}>
+							{data.featured_image ? <Image image={data.featured_image} sizes="(min-width: 740px) 680px, 94vw" priority /> : <p>Add a project image</p>}
+						</div>
+					)
+				}
+				<div class="prose" {...edit.content}>
+					<PortableText value={data.content} />
+				</div>
+			</div>
+		</section>
+	</article>
+</Base>
+
+<style>
+	.project-intro {
+		display: grid;
+		gap: var(--spacing-4);
+	}
+
+	.project-meta {
+		display: flex;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: var(--spacing-3) var(--spacing-5);
+		color: var(--color-text-secondary);
+		font-size: var(--font-size-sm);
+	}
+
+	.project-layout {
+		display: grid;
+		grid-template-columns: minmax(0, var(--content-width));
+		justify-content: center;
+		gap: var(--spacing-10);
+	}
+
+	.project-image {
+		overflow: hidden;
+		border-radius: var(--radius-xl);
+		box-shadow: var(--shadow-card);
+	}
+
+	.project-image :global(img) {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+</style>

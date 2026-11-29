@@ -1,68 +1,33 @@
-# EmDash Blog Template (Cloudflare)
+# Bernard McWeeney
 
-A clean, minimal blog built with [EmDash](https://github.com/emdash-cms/emdash) and deployed on Cloudflare Workers with D1 and R2.
+The personal site at [bernardmcweeney.com](https://bernardmcweeney.com/) uses Astro and EmDash on Cloudflare Workers. EmDash stores content in D1 and media in R2.
 
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/emdash-cms/templates/tree/main/blog-cloudflare)
+## Edit the site
 
-![Blog template homepage](https://raw.githubusercontent.com/emdash-cms/emdash/main/assets/templates/blog/latest/homepage-light-desktop.jpg)
+- Open `/_emdash/admin` and sign in with your passkey.
+- Use **Pages** for the home introduction and About page, **Projects** for the portfolio, and **Posts** for the blog.
+- For on-page editing, sign in and then open the public page on the same hostname. Select **Edit** in the floating toolbar and click a supported field. Use **Publish** to make your draft changes public.
+- Use **Media** to upload and replace images, and **Menus** to manage the main navigation.
 
-## What's Included
+The original post URLs, project URLs, tags, and RSS feed are preserved. Astro components define the page layouts.
 
-- Featured post hero on the homepage
-- Post archive with reading time estimates
-- Category and tag archives
-- Full-text search
-- RSS feed
-- SEO metadata and JSON-LD
-- Dark/light mode
+## Local development
 
-## Pages
+Use Node 22.23.4 or newer and the pnpm version in `package.json`.
 
-| Page | Route |
-|---|---|
-| Homepage | `/` |
-| All posts | `/posts` |
-| Single post | `/posts/:slug` |
-| Category archive | `/category/:slug` |
-| Tag archive | `/tag/:slug` |
-| Search | `/search` |
-| Static pages | `/pages/:slug` |
-| 404 | fallback |
-
-## Screenshots
-
-| | Desktop | Mobile |
-|---|---|---|
-| Light | ![homepage light desktop](https://raw.githubusercontent.com/emdash-cms/emdash/main/assets/templates/blog/latest/homepage-light-desktop.jpg) | ![homepage light mobile](https://raw.githubusercontent.com/emdash-cms/emdash/main/assets/templates/blog/latest/homepage-light-mobile.jpg) |
-| Dark | ![homepage dark desktop](https://raw.githubusercontent.com/emdash-cms/emdash/main/assets/templates/blog/latest/homepage-dark-desktop.jpg) | ![homepage dark mobile](https://raw.githubusercontent.com/emdash-cms/emdash/main/assets/templates/blog/latest/homepage-dark-mobile.jpg) |
-
-## Infrastructure
-
-- **Runtime:** Cloudflare Workers
-- **Database:** D1
-- **Storage:** R2
-- **Framework:** Astro with `@astrojs/cloudflare`
-
-## Local Development
-
-```bash
-pnpm install
+```sh
+pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Open http://localhost:4321/_emdash/admin and complete the setup wizard. EmDash runs database migrations and applies the blog seed during setup. The site is available at http://localhost:4321.
+Open `http://localhost:4321/_emdash/admin` and follow the setup wizard. Include the bundled content to load the migrated portfolio and posts into your local D1 database. EmDash applies the seed to a fresh database. Edits to a deployed site are stored in the CMS and survive redeployments.
 
-## Deploying
+## Deploy
 
-```bash
-pnpm wrangler login
+```sh
+pnpm exec wrangler login
+pnpm typecheck
 pnpm deploy
 ```
 
-The first deployment provisions the named D1 database and R2 bucket from `wrangler.jsonc`. See [Deploy to Cloudflare](https://docs.emdashcms.com/deployment/cloudflare/) for production setup, or use the deploy button above.
-
-## See Also
-
-- [Node.js variant](../blog) -- same template using SQLite and local file storage
-- [All templates](../)
-- [EmDash documentation](https://docs.emdashcms.com/)
+The Cloudflare Worker, D1 database, KV session namespace, and R2 bucket are configured in `wrangler.jsonc`.

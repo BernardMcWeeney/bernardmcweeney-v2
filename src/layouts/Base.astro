@@ -62,6 +62,10 @@ const fullTitle = titleIncludesSiteName ? title : `${title} — ${siteTitle}`;
 
 const menu = menuResult.data;
 const menuItems = menu?.items ?? [];
+const favicon = settingsResult.data?.favicon?.url ?? "/favicon.svg";
+const publicOrigin = Astro.site ?? Astro.url.origin;
+const socialImage = image ?? new URL("/og-default.svg", publicOrigin).href;
+const pageCanonical = canonical ?? new URL(Astro.url.pathname, publicOrigin).href;
 
 // Build public page context for plugin contributions
 // SEO data is passed here and rendered securely by EmDashHead
@@ -72,10 +76,10 @@ const pageCtx = createPublicPageContext({
 	title: fullTitle,
 	pageTitle: pageTitle ?? title,
 	description,
-	canonical,
-	image,
+	canonical: pageCanonical,
+	image: socialImage,
 	content,
-	seo: { ogImage: image, robots },
+	seo: { ogImage: socialImage, robots },
 	articleMeta: { publishedTime, modifiedTime, author },
 	siteName: siteTitle,
 });
@@ -102,7 +106,7 @@ function navCurrent(url: string): "page" | "true" | undefined {
 	return undefined;
 }
 
-const lang = getSiteLocale() ?? "en";
+const lang = getSiteLocale() ?? "en-IE";
 const monogram = [...siteTitle.trim()][0]?.toUpperCase() ?? "";
 const year = new Date().getFullYear();
 ---
@@ -115,6 +119,7 @@ const year = new Date().getFullYear();
 		<Font cssVariable="--font-body" preload />
 		<Font cssVariable="--font-mono" />
 		<title>{fullTitle}</title>
+		<link rel="icon" href={favicon} />
 		<EmDashHead page={pageCtx} />
 		<link
 			rel="alternate"
@@ -339,8 +344,7 @@ const year = new Date().getFullYear();
 			<div class="band site-footer__bottom">
 				<div class="frame site-footer__bottom-inner">
 					<p class="site-footer__meta">
-						{`© ${year} ${siteTitle}.`} Powered by{" "}
-						<a href="https://emdashcms.com">EmDash</a>
+						{`© ${year} ${siteTitle}`}
 					</p>
 					<div class="theme-switcher" role="group" aria-label="Color theme">
 						<button
