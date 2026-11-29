@@ -28,7 +28,7 @@ export default defineConfig({
 			sandboxRunner: sandbox(),
 			plugins: [
 				cloudflareEmail({
-					from: { email: "no-reply@bernardmcweeney.com", name: "Bernard McWeeney" },
+					from: { email: "cms@bernardmcweeney.com", name: "Bernard McWeeney" },
 				}),
 			],
 		}),
